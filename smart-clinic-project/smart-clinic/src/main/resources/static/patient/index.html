@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Clinic — Patient Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --white: #ffffff;
+            --border: #e5e7eb;
+            --accent: #6366f1;
+            --accent-light: #eef2ff;
+            --text: #111827;
+            --muted: #9ca3af;
+            --success: #22c55e;
+            --error: #ef4444;
+            --dark: #1f2937;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Login */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(160deg, #eef2ff 0%, #faf5ff 50%, #ecfdf5 100%);
+            position: relative;
+        }
+        .circles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+        .circle { position: absolute; border-radius: 50%; }
+        .c1 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(99,102,241,0.12) 0%, transparent 70%); top: -100px; left: -100px; }
+        .c2 { width: 300px; height: 300px; background: radial-gradient(circle, rgba(34,197,94,0.1) 0%, transparent 70%); bottom: 0; right: 0; }
+
+        .login-card {
+            background: white;
+            border-radius: 24px;
+            padding: 48px;
+            width: 440px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            position: relative;
+            z-index: 1;
+        }
+        .clinic-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; }
+        .logo-icon { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; }
+        .logo-text { font-size: 18px; font-weight: 700; }
+        .logo-text span { color: var(--accent); }
+
+        .tabs { display: flex; background: #f3f4f6; border-radius: 10px; padding: 4px; margin-bottom: 28px; }
+        .tab-btn { flex: 1; padding: 8px; border: none; background: transparent; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--muted); transition: all 0.2s; }
+        .tab-btn.active { background: white; color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.08); font-weight: 600; }
+
+        .form-view { display: none; }
+        .form-view.active { display: block; }
+        h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+        .subtitle { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #6b7280; letter-spacing: 0.5px; margin-bottom: 6px; }
+        input, select { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; font-family: inherit; font-size: 14px; color: var(--text); background: white; transition: all 0.2s; margin-bottom: 16px; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(99,102,241,0.1); }
+        .btn-submit { width: 100%; background: var(--accent); border: none; border-radius: 10px; padding: 14px; color: white; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-submit:hover { background: #4f46e5; transform: translateY(-1px); }
+        .error-msg { color: var(--error); font-size: 13px; margin-top: 8px; }
+
+        /* Dashboard */
+        #dashboard { display: none; }
+        .topbar { background: white; border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .logo-sm { font-size: 18px; font-weight: 700; }
+        .logo-sm span { color: var(--accent); }
+        .user-chip { display: flex; align-items: center; gap: 10px; background: var(--accent-light); border-radius: 100px; padding: 8px 16px 8px 8px; }
+        .avatar { width: 32px; height: 32px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 13px; }
+        .signout { background: transparent; border: 1.5px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; transition: all 0.2s; }
+        .signout:hover { border-color: var(--error); color: var(--error); }
+
+        .main { max-width: 1000px; margin: 0 auto; padding: 40px 24px; }
+        .hero { background: linear-gradient(135deg, var(--accent) 0%, #818cf8 100%); border-radius: 20px; padding: 36px; color: white; margin-bottom: 32px; }
+        .hero h2 { font-size: 26px; font-weight: 700; margin-bottom: 6px; }
+        .hero p { opacity: 0.8; font-size: 14px; }
+
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+
+        /* Doctor search */
+        .search-bar { display: flex; gap: 12px; margin-bottom: 24px; }
+        .search-bar input { margin-bottom: 0; flex: 1; }
+        .search-btn { background: var(--accent); border: none; border-radius: 10px; padding: 12px 24px; color: white; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+        .doctor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+        .doc-card { background: white; border: 1.5px solid var(--border); border-radius: 14px; padding: 20px; transition: all 0.2s; }
+        .doc-card:hover { border-color: var(--accent); box-shadow: 0 4px 20px rgba(99,102,241,0.1); }
+        .doc-avatar { width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent), #818cf8); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 20px; margin-bottom: 12px; }
+        .doc-name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+        .doc-spec { color: var(--accent); font-size: 12px; font-weight: 600; }
+        .doc-phone { color: var(--muted); font-size: 12px; margin-top: 8px; }
+
+        /* Appointments */
+        .appt-list { display: grid; gap: 12px; }
+        .appt-row { background: white; border: 1.5px solid var(--border); border-radius: 12px; padding: 20px; display: flex; align-items: center; gap: 16px; }
+        .appt-dot { width: 10px; height: 10px; background: var(--success); border-radius: 50%; flex-shrink: 0; }
+        .appt-time-txt { font-weight: 700; font-size: 14px; min-width: 140px; }
+        .appt-doc { flex: 1; }
+        .appt-doc strong { font-size: 14px; font-weight: 600; }
+        .appt-doc p { color: var(--muted); font-size: 12px; margin-top: 2px; }
+        .status-pill { padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 700; background: #ecfdf5; color: #059669; }
+
+        .nav-btns { display: flex; gap: 8px; }
+        .nav-link { background: transparent; border: none; color: #9ca3af; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+        .nav-link.active, .nav-link:hover { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+    </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+    <div class="circles"><div class="circle c1"></div><div class="circle c2"></div></div>
+    <div class="login-card">
+        <div class="clinic-logo">
+            <div class="logo-icon">🏥</div>
+            <div class="logo-text">Smart<span>Clinic</span></div>
+        </div>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchAuthTab('login', this)">Sign In</button>
+            <button class="tab-btn" onclick="switchAuthTab('register', this)">Register</button>
+        </div>
+
+        <!-- Login -->
+        <div class="form-view active" id="loginForm">
+            <h2>Welcome back</h2>
+            <p class="subtitle">Access your health records and appointments</p>
+            <label>EMAIL ADDRESS</label>
+            <input type="email" id="loginEmail" placeholder="you@example.com" value="alice@example.com">
+            <label>PASSWORD</label>
+            <input type="password" id="loginPassword" placeholder="••••••••" value="pass123">
+            <button class="btn-submit" onclick="patientLogin()">Sign In to Portal</button>
+            <div id="loginError" class="error-msg"></div>
+        </div>
+
+        <!-- Register -->
+        <div class="form-view" id="registerForm">
+            <h2>Create account</h2>
+            <p class="subtitle">Join Smart Clinic as a new patient</p>
+            <label>FULL NAME</label>
+            <input type="text" id="regName" placeholder="Your full name">
+            <label>EMAIL</label>
+            <input type="email" id="regEmail" placeholder="you@example.com">
+            <label>PHONE</label>
+            <input type="text" id="regPhone" placeholder="555-0000">
+            <label>PASSWORD</label>
+            <input type="password" id="regPassword" placeholder="Create a password">
+            <button class="btn-submit" onclick="registerPatient()">Create Account</button>
+            <div id="regMsg" class="error-msg"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+    <div class="topbar">
+        <div class="logo-sm">Smart<span>Clinic</span></div>
+        <div class="nav-btns">
+            <button class="nav-link active" onclick="showPane('findDoctors', this)">Find Doctors</button>
+            <button class="nav-link" onclick="showPane('myAppointments', this)">My Appointments</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+            <div class="user-chip">
+                <div class="avatar" id="patientAvatar">P</div>
+                <span id="patientName" style="font-size:13px;font-weight:600;">Patient</span>
+            </div>
+            <button class="signout" onclick="logout()">Sign Out</button>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="hero">
+            <h2 id="heroGreeting">Welcome back!</h2>
+            <p>Find doctors, book appointments, and manage your health journey.</p>
+        </div>
+
+        <!-- Find Doctors -->
+        <div class="tab-pane active" id="findDoctors">
+            <div class="section-title">Find a Doctor</div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by name (e.g. Sarah, Chen, Patel...)">
+                <button class="search-btn" onclick="searchDoctors()">Search</button>
+                <button class="search-btn" style="background:#6b7280;" onclick="loadAllDoctors()">Show All</button>
+            </div>
+            <div class="doctor-grid" id="doctorGrid">
+                <p style="color:var(--muted);">Loading doctors...</p>
+            </div>
+        </div>
+
+        <!-- My Appointments -->
+        <div class="tab-pane" id="myAppointments">
+            <div class="section-title">My Appointments</div>
+            <div class="appt-list" id="apptList">
+                <p style="color:var(--muted);">Loading appointments...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = '/api';
+    let patientToken = '', patientId = '';
+
+    function switchAuthTab(tab, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.form-view').forEach(f => f.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(tab === 'login' ? 'loginForm' : 'registerForm').classList.add('active');
+    }
+
+    async function patientLogin() {
+        const email = document.getElementById('loginEmail').value;
+        const password = document.getElementById('loginPassword').value;
+        const err = document.getElementById('loginError');
+        err.textContent = '';
+        try {
+            const res = await fetch(`${API}/patients/login`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (data.success) {
+                patientToken = data.token; patientId = data.patientId;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('heroGreeting').textContent = `Welcome back, ${data.name}!`;
+                document.getElementById('patientName').textContent = data.name;
+                document.getElementById('patientAvatar').textContent = data.name.charAt(0).toUpperCase();
+                loadAllDoctors(); loadMyAppointments();
+            } else {
+                err.textContent = data.message || 'Login failed';
+            }
+        } catch (e) { err.textContent = 'Connection error'; }
+    }
+
+    async function registerPatient() {
+        const msgEl = document.getElementById('regMsg');
+        const patient = {
+            name: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            phoneNumber: document.getElementById('regPhone').value,
+            password: document.getElementById('regPassword').value
+        };
+        try {
+            const res = await fetch(`${API}/patients/register`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(patient)
+            });
+            const data = await res.json();
+            msgEl.style.color = data.success ? 'var(--success)' : 'var(--error)';
+            msgEl.textContent = data.success ? '✓ Account created! You can now sign in.' : (data.message || 'Registration failed');
+        } catch (e) { msgEl.textContent = 'Connection error'; }
+    }
+
+    async function loadAllDoctors() {
+        const res = await fetch(`${API}/doctors`);
+        const docs = await res.json();
+        renderDoctors(docs);
+    }
+
+    async function searchDoctors() {
+        const query = document.getElementById('searchInput').value.trim();
+        if (!query) { loadAllDoctors(); return; }
+        const res = await fetch(`${API}/doctors/search?name=${encodeURIComponent(query)}`);
+        const docs = await res.json();
+        renderDoctors(docs);
+    }
+
+    function renderDoctors(docs) {
+        const grid = document.getElementById('doctorGrid');
+        if (!docs.length) { grid.innerHTML = '<p style="color:var(--muted);">No doctors found.</p>'; return; }
+        grid.innerHTML = docs.map(d => `
+            <div class="doc-card">
+                <div class="doc-avatar">👨‍⚕️</div>
+                <div class="doc-name">${d.name}</div>
+                <div class="doc-spec">${d.speciality}</div>
+                <div class="doc-phone">${d.phoneNumber || 'No phone listed'}</div>
+            </div>
+        `).join('');
+    }
+
+    async function loadMyAppointments() {
+        const res = await fetch(`${API}/appointments/patient/${patientId}`, {
+            headers: { 'Authorization': `Bearer ${patientToken}` }
+        });
+        const data = await res.json();
+        const list = document.getElementById('apptList');
+        const appts = data.appointments || [];
+        if (!appts.length) { list.innerHTML = '<p style="color:var(--muted);">No appointments yet.</p>'; return; }
+        list.innerHTML = appts.map(a => {
+            const dt = new Date(a.appointmentTime);
+            return `
+            <div class="appt-row">
+                <div class="appt-dot"></div>
+                <div class="appt-time-txt">${dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} ${dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}</div>
+                <div class="appt-doc">
+                    <strong>Dr. ${a.doctor?.name || '—'}</strong>
+                    <p>${a.reason || 'No reason listed'}</p>
+                </div>
+                <div class="status-pill">${a.status || 'SCHEDULED'}</div>
+            </div>`;
+        }).join('');
+    }
+
+    function showPane(id, btn) {
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+        if (id === 'myAppointments') loadMyAppointments();
+    }
+
+    function logout() {
+        patientToken = ''; patientId = '';
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+    }
+</script>
+</body>
+</html>

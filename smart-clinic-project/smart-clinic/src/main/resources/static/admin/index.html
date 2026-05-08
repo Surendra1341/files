@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Clinic — Admin Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0f1e;
+            --card: #111827;
+            --border: #1e2d45;
+            --accent: #38bdf8;
+            --accent2: #818cf8;
+            --text: #e2e8f0;
+            --muted: #64748b;
+            --success: #34d399;
+            --error: #f87171;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        /* Login Screen */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(ellipse at 20% 50%, #0c1a35 0%, var(--bg) 60%);
+            position: relative;
+            overflow: hidden;
+        }
+        #loginScreen::before {
+            content: '';
+            position: absolute;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(56,189,248,0.08) 0%, transparent 70%);
+            top: -100px; right: -100px;
+            border-radius: 50%;
+        }
+        .login-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px;
+            width: 420px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+        }
+        .login-badge {
+            display: inline-block;
+            background: rgba(56,189,248,0.1);
+            border: 1px solid rgba(56,189,248,0.3);
+            color: var(--accent);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 6px 14px;
+            border-radius: 100px;
+            margin-bottom: 24px;
+        }
+        .login-card h1 { font-family: 'DM Serif Display', serif; font-size: 32px; margin-bottom: 8px; }
+        .login-card p { color: var(--muted); font-size: 14px; margin-bottom: 32px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; letter-spacing: 0.5px; }
+        input { width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; color: var(--text); font-family: inherit; font-size: 14px; transition: all 0.2s; }
+        input:focus { outline: none; border-color: var(--accent); background: rgba(56,189,248,0.05); }
+        .btn-primary { width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 10px; padding: 14px; color: white; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 8px; }
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 25px rgba(56,189,248,0.3); }
+        .error-msg { color: var(--error); font-size: 13px; margin-top: 12px; text-align: center; }
+
+        /* Dashboard */
+        #dashboard { display: none; }
+        .topbar { background: var(--card); border-bottom: 1px solid var(--border); padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: 'DM Serif Display', serif; font-size: 22px; }
+        .logo span { color: var(--accent); }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 36px; height: 36px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+        .logout-btn { background: transparent; border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; transition: all 0.2s; }
+        .logout-btn:hover { border-color: var(--error); color: var(--error); }
+
+        .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+        .page-title { font-family: 'DM Serif Display', serif; font-size: 36px; margin-bottom: 8px; }
+        .page-sub { color: var(--muted); font-size: 14px; margin-bottom: 40px; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+        .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+        .stat-num { font-family: 'DM Serif Display', serif; font-size: 40px; color: var(--accent); }
+        .stat-label { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+        .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; margin-bottom: 24px; }
+        .section-title { font-size: 18px; font-weight: 600; margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+        .section-title::before { content: ''; width: 4px; height: 20px; background: linear-gradient(var(--accent), var(--accent2)); border-radius: 2px; display: block; }
+
+        .add-doctor-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .add-doctor-form .form-group { margin-bottom: 16px; }
+        .btn-add { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 10px; padding: 12px 28px; color: white; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+        .success-msg { color: var(--success); font-size: 13px; margin-top: 12px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid rgba(30,45,69,0.5); }
+        tr:last-child td { border-bottom: none; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .badge-blue { background: rgba(56,189,248,0.1); color: var(--accent); }
+        .badge-purple { background: rgba(129,140,248,0.1); color: var(--accent2); }
+    </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginScreen">
+    <div class="login-card">
+        <div class="login-badge">Admin Portal</div>
+        <h1>Smart Clinic</h1>
+        <p>Sign in to your administration dashboard</p>
+        <div class="form-group">
+            <label>EMAIL ADDRESS</label>
+            <input type="email" id="adminEmail" placeholder="admin@smartclinic.com" value="admin@smartclinic.com">
+        </div>
+        <div class="form-group">
+            <label>PASSWORD</label>
+            <input type="password" id="adminPassword" placeholder="••••••••" value="admin123">
+        </div>
+        <button class="btn-primary" onclick="adminLogin()">Sign In to Dashboard</button>
+        <div id="loginError" class="error-msg"></div>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+    <div class="topbar">
+        <div class="logo">Smart<span>Clinic</span> <span style="color:var(--muted);font-size:14px;font-family:'DM Sans',sans-serif;margin-left:8px;">Admin</span></div>
+        <div class="user-info">
+            <div class="avatar">A</div>
+            <span id="adminName" style="font-size:14px;">Admin</span>
+            <button class="logout-btn" onclick="logout()">Sign Out</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-title">Admin Dashboard</div>
+        <div class="page-sub">Manage doctors, patients, and clinic operations</div>
+
+        <div class="grid-2">
+            <div class="stat-card">
+                <div class="stat-num" id="doctorCount">—</div>
+                <div class="stat-label">Registered Doctors</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-num" id="patientCount">—</div>
+                <div class="stat-label">Registered Patients</div>
+            </div>
+        </div>
+
+        <!-- Add Doctor Form -->
+        <div class="section-card">
+            <div class="section-title">Add New Doctor</div>
+            <div class="add-doctor-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>FULL NAME</label>
+                        <input type="text" id="docName" placeholder="Dr. John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label>EMAIL</label>
+                        <input type="email" id="docEmail" placeholder="doctor@smartclinic.com">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>SPECIALITY</label>
+                        <input type="text" id="docSpeciality" placeholder="Cardiology">
+                    </div>
+                    <div class="form-group">
+                        <label>PHONE</label>
+                        <input type="text" id="docPhone" placeholder="555-0100">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>PASSWORD</label>
+                        <input type="password" id="docPassword" placeholder="••••••••">
+                    </div>
+                    <div class="form-group">
+                        <label>LICENSE NUMBER</label>
+                        <input type="text" id="docLicense" placeholder="LIC999">
+                    </div>
+                </div>
+                <button class="btn-add" onclick="addDoctor()">Add Doctor to System</button>
+                <div id="docMsg" class="success-msg"></div>
+            </div>
+        </div>
+
+        <!-- Doctors Table -->
+        <div class="section-card">
+            <div class="section-title">All Registered Doctors</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Speciality</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="doctorsTable">
+                    <tr><td colspan="5" style="color:var(--muted);text-align:center;">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = '/api';
+    let adminToken = '';
+
+    async function adminLogin() {
+        const email = document.getElementById('adminEmail').value;
+        const password = document.getElementById('adminPassword').value;
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = '';
+
+        try {
+            const res = await fetch(`${API}/admin/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (data.success) {
+                adminToken = data.token;
+                document.getElementById('adminName').textContent = data.name || 'Admin';
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                loadDashboard();
+            } else {
+                errEl.textContent = data.message || 'Login failed';
+            }
+        } catch (e) {
+            errEl.textContent = 'Connection error. Is the server running?';
+        }
+    }
+
+    async function loadDashboard() {
+        const [docRes, patRes] = await Promise.all([
+            fetch(`${API}/doctors`, { headers: { 'Authorization': `Bearer ${adminToken}` } }),
+            fetch(`${API}/patients`, { headers: { 'Authorization': `Bearer ${adminToken}` } })
+        ]);
+        const doctors = await docRes.json();
+        const patients = await patRes.json();
+
+        document.getElementById('doctorCount').textContent = doctors.length;
+        document.getElementById('patientCount').textContent = patients.length;
+
+        const tbody = document.getElementById('doctorsTable');
+        tbody.innerHTML = doctors.map(d => `
+            <tr>
+                <td><strong>${d.name}</strong></td>
+                <td>${d.email}</td>
+                <td><span class="badge badge-blue">${d.speciality}</span></td>
+                <td>${d.phoneNumber || '—'}</td>
+                <td><span class="badge badge-purple">${d.isActive ? 'Active' : 'Inactive'}</span></td>
+            </tr>
+        `).join('');
+    }
+
+    async function addDoctor() {
+        const msgEl = document.getElementById('docMsg');
+        const doctor = {
+            name: document.getElementById('docName').value,
+            email: document.getElementById('docEmail').value,
+            speciality: document.getElementById('docSpeciality').value,
+            phoneNumber: document.getElementById('docPhone').value,
+            password: document.getElementById('docPassword').value,
+            licenseNumber: document.getElementById('docLicense').value,
+            availableTimes: ['09:00','10:00','11:00','14:00','15:00','16:00'],
+            isActive: true
+        };
+
+        try {
+            const res = await fetch(`${API}/admin/doctors`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${adminToken}` },
+                body: JSON.stringify(doctor)
+            });
+            const data = await res.json();
+            if (data.success) {
+                msgEl.style.color = 'var(--success)';
+                msgEl.textContent = `✓ Doctor added successfully (ID: ${data.doctorId})`;
+                loadDashboard();
+            } else {
+                msgEl.style.color = 'var(--error)';
+                msgEl.textContent = data.message || 'Failed to add doctor';
+            }
+        } catch (e) {
+            msgEl.style.color = 'var(--error)';
+            msgEl.textContent = 'Connection error';
+        }
+    }
+
+    function logout() {
+        adminToken = '';
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+    }
+</script>
+</body>
+</html>

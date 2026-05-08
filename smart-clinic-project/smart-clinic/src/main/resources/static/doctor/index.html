@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Clinic — Doctor Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --accent: #0ea5e9;
+            --accent2: #7c3aed;
+            --text: #1e293b;
+            --muted: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --dark: #0f172a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+        #loginScreen {
+            min-height: 100vh;
+            display: flex;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+            align-items: stretch;
+        }
+        .login-left {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+        }
+        .login-left-content { max-width: 400px; }
+        .login-left h1 { font-family: 'Playfair Display', serif; font-size: 48px; color: white; line-height: 1.1; margin-bottom: 16px; }
+        .login-left p { color: #94a3b8; font-size: 16px; line-height: 1.6; }
+        .divider { width: 1px; background: rgba(255,255,255,0.1); }
+        .login-right { width: 460px; display: flex; align-items: center; justify-content: center; padding: 60px 48px; }
+        .login-form-wrap { width: 100%; }
+        .portal-tag { color: #38bdf8; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; font-weight: 600; margin-bottom: 32px; }
+        .login-form-wrap h2 { color: white; font-size: 28px; font-weight: 600; margin-bottom: 8px; }
+        .login-form-wrap .sub { color: #64748b; font-size: 14px; margin-bottom: 36px; }
+        label { display: block; font-size: 12px; font-weight: 600; color: #64748b; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+        input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 13px 16px; color: white; font-family: inherit; font-size: 14px; transition: all 0.2s; margin-bottom: 20px; }
+        input:focus { outline: none; border-color: #38bdf8; background: rgba(56,189,248,0.08); }
+        input::placeholder { color: #475569; }
+        .btn-login { width: 100%; background: #0ea5e9; border: none; border-radius: 10px; padding: 14px; color: white; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        .btn-login:hover { background: #38bdf8; }
+        .error-msg { color: #f87171; font-size: 13px; margin-top: 12px; }
+
+        /* Dashboard */
+        #dashboard { display: none; }
+        .topbar { background: var(--dark); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 20px; color: white; }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-btn { background: transparent; border: none; color: #64748b; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+        .nav-btn.active, .nav-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+        .logout-btn { background: transparent; border: 1px solid #334155; color: #94a3b8; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-family: inherit; font-size: 13px; transition: all 0.2s; }
+        .logout-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+        .main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+        .welcome-banner { background: linear-gradient(135deg, #0ea5e9, #7c3aed); border-radius: 16px; padding: 32px; color: white; margin-bottom: 32px; }
+        .welcome-banner h2 { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 6px; }
+        .welcome-banner p { opacity: 0.8; font-size: 14px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .appointments-list { display: grid; gap: 16px; }
+        .appt-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; display: flex; align-items: center; gap: 20px; }
+        .appt-time { background: #f0f9ff; border-radius: 10px; padding: 12px 16px; text-align: center; min-width: 90px; }
+        .appt-time .hour { font-size: 20px; font-weight: 700; color: var(--accent); }
+        .appt-time .date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+        .appt-info { flex: 1; }
+        .appt-info h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .appt-info p { font-size: 13px; color: var(--muted); }
+        .appt-status { padding: 6px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; background: #ecfdf5; color: #059669; }
+
+        .section-title { font-family: 'Playfair Display', serif; font-size: 24px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginScreen">
+    <div class="login-left">
+        <div class="login-left-content">
+            <h1>Your patients.<br>Your schedule.<br>All in one place.</h1>
+            <p>The Smart Clinic doctor portal gives you everything you need to manage your practice efficiently.</p>
+        </div>
+    </div>
+    <div class="divider"></div>
+    <div class="login-right">
+        <div class="login-form-wrap">
+            <div class="portal-tag">Doctor Portal</div>
+            <h2>Welcome back</h2>
+            <div class="sub">Sign in to your practice dashboard</div>
+            <label>EMAIL</label>
+            <input type="email" id="docEmail" placeholder="doctor@smartclinic.com" value="sarah@smartclinic.com">
+            <label>PASSWORD</label>
+            <input type="password" id="docPassword" placeholder="••••••••" value="pass123">
+            <button class="btn-login" onclick="doctorLogin()">Sign In</button>
+            <div id="loginError" class="error-msg"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard">
+    <div class="topbar">
+        <div class="logo">SmartClinic</div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="showTab('appointments', this)">Appointments</button>
+            <button class="nav-btn" onclick="showTab('availability', this)">My Availability</button>
+        </div>
+        <button class="logout-btn" onclick="logout()">Sign Out</button>
+    </div>
+
+    <div class="main">
+        <div class="welcome-banner">
+            <h2 id="doctorGreeting">Good morning, Doctor</h2>
+            <p id="doctorInfo">Viewing your practice dashboard</p>
+        </div>
+
+        <div id="appointments" class="tab-content active">
+            <div class="section-title">All Patient Appointments</div>
+            <div id="appointmentsList" class="appointments-list">
+                <p style="color:var(--muted);">Loading appointments...</p>
+            </div>
+        </div>
+
+        <div id="availability" class="tab-content">
+            <div class="section-title">My Available Times</div>
+            <div id="availableTimesList" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = '/api';
+    let doctorToken = '', doctorId = '', doctorData = {};
+
+    async function doctorLogin() {
+        const email = document.getElementById('docEmail').value;
+        const password = document.getElementById('docPassword').value;
+        const errEl = document.getElementById('loginError');
+        errEl.textContent = '';
+
+        try {
+            const res = await fetch(`${API}/doctors/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await res.json();
+            if (data.success) {
+                doctorToken = data.token;
+                doctorId = data.doctorId;
+                doctorData = data;
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                document.getElementById('doctorGreeting').textContent = `Welcome, ${data.name}`;
+                document.getElementById('doctorInfo').textContent = `Speciality: ${data.speciality}`;
+                loadAppointments();
+                loadAvailability();
+            } else {
+                errEl.textContent = data.message || 'Login failed';
+            }
+        } catch (e) {
+            errEl.textContent = 'Connection error. Is the server running?';
+        }
+    }
+
+    async function loadAppointments() {
+        const res = await fetch(`${API}/doctors/${doctorId}/appointments`, {
+            headers: { 'Authorization': `Bearer ${doctorToken}` }
+        });
+        const data = await res.json();
+        const list = document.getElementById('appointmentsList');
+        if (!data.appointments || data.appointments.length === 0) {
+            list.innerHTML = '<p style="color:var(--muted);">No appointments found.</p>';
+            return;
+        }
+        list.innerHTML = data.appointments.map(a => {
+            const dt = new Date(a.appointmentTime);
+            return `
+            <div class="appt-card">
+                <div class="appt-time">
+                    <div class="hour">${String(dt.getHours()).padStart(2,'0')}:${String(dt.getMinutes()).padStart(2,'0')}</div>
+                    <div class="date">${dt.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</div>
+                </div>
+                <div class="appt-info">
+                    <h4>Patient #${a.patient?.id || '—'}</h4>
+                    <p>${a.reason || 'No reason specified'}</p>
+                </div>
+                <div class="appt-status">${a.status || 'SCHEDULED'}</div>
+            </div>`;
+        }).join('');
+    }
+
+    async function loadAvailability() {
+        const res = await fetch(`${API}/doctors/${doctorId}`, {
+            headers: { 'Authorization': `Bearer ${doctorToken}` }
+        });
+        const doctor = await res.json();
+        const el = document.getElementById('availableTimesList');
+        el.innerHTML = (doctor.availableTimes || []).map(t =>
+            `<div style="background:#f0f9ff;border:1px solid #bae6fd;border-radius:10px;padding:12px 20px;font-weight:600;color:#0ea5e9;font-size:15px;">${t}</div>`
+        ).join('');
+    }
+
+    function showTab(id, btn) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function logout() {
+        doctorToken = ''; doctorId = '';
+        document.getElementById('dashboard').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'flex';
+    }
+</script>
+</body>
+</html>
